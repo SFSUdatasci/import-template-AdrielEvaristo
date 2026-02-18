@@ -105,4 +105,6 @@ In this mini-analysis, we:
 -   Computed a mean nitrogen:phosphate ratio
 -   Created a basic plot relating total nitrogen to phosphate
 
+From this new plot we were given, we have the ocean water samples and seeing the relationship between nitrogen and phosphate. Nitrogen and phosphorous is essential for marine life, where natural levels support growth. We see that as phosphate increases, nitrogen levels also increase in a linear relationship. This makes us interpret that what the graph is showing us a good stable coexistence between both nutrients to support ocean life.
+
 This is the core idea of **literate analysis**: combine narrative and code in one document so the workflow is easier to understand and reproduce.
