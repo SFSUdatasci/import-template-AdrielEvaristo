@@ -22,7 +22,9 @@ The seawater chemistry dataset used here is `BGchem2008data.csv` (downloaded pre
 -   Date downloaded: August 8, 2025
 -   Download source: <https://arcticdata.io/metacat/d1/mn/v2/object/urn%3Auuid%3A35ad7624-b159-4e29-a700-0c0770419941>
 
-You will explore the nitrogen to phosphate ratio, which indicates the health of the ocean ecosystem. <https://beal-agulhas.earth.miami.edu/teaching/courses/lecture-five/index.html>
+You will explore the nitrogen to phosphate ratio, which indicates the health of the ocean ecosystem. <https://beal-agulhas.earth.miami.edu/teaching/courses/lecture-five/index.html>\\
+
+"The Redfield Ratio is used for scientists to check if the ocean has the right amount of nutrients with nitrogen and phosphorus to support life. There must be a balance where ocean plants need a balance between both nutrients to grow well in a 16:1 ratio. The California coast has upwelling, where deep water bring nutrients, which can help ocean life grow. At the end, if the nutrient ratio is not 16:1, that tells scientist there is something unusual happening."
 
 ## Setup
 
