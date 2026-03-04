@@ -124,30 +124,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="about-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="about-the-data">About the data</h2>
 <p>The dataset used in this assignment contains field data collected during small mammal trapping surveys conducted by the Boria Lab. Each row represents a single capture event of a small mammal, recorded during field sampling. The data set includes identifying information such as field ID number, trapping site, date of capture, and trap number. It also contains biological measurements collected in the field, including body weight, sex, and several morphological measurements such as total body length, tail length, hind foot length, and ear length.</p>
-<p>Additional columns of document information related to sample collection and laboratory processing. These include whether a sample was taken, the type of sample collected (e.g., tissue or ear), preliminary species identification made in the field, and later notes related to DNA extraction. Together, these variables provide a detailed record of each captured individual and allow researchers to link field observations with later laboratory analyses.</p>
+<p>Additional columns document information related to sample collection and laboratory processing. These include whether a sample was taken, the type of sample collected (e.g., tissue or ear), preliminary species identification made in the field, and later notes related to DNA extraction. Together, these variables provide a detailed record of each captured individual and allow researchers to link field observations with later laboratory analyses.</p>
 </section>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
 <p>Best practice: put all <code>library()</code> calls in one chunk near the top so collaborators can see what packages are required.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(here)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Data/RAW"</span>, <span class="st">"Adrieldata.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "/Users/adrielevaristo/Desktop/BIOL 806/BIOL 806 Assignments/Data/RAW/Adrieldata.csv"</code></pre>
+</div>
 </div>
 </section>
 </section>
 <section id="analysis" class="level1">
 <h1>Analysis</h1>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>data.frame <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Data/RAW"</span>, <span class="st">"Adrieldata.csv"</span>))</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">#View(data.frame)</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] "/Users/adrielevaristo/Desktop/BIOL 806/BIOL 806 Assignments/assignments"</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>adriel_data <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Data/RAW"</span>, <span class="st">"Adrieldata.csv"</span>))</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">View</span>(adriel_data)</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(adriel_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read the dataset</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>adriel_data <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Data/RAW"</span>, <span class="st">"Adrieldata.csv"</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect the dataset</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(adriel_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 12
   `Field ID Number` Site  `Date Caught` `Trap Number` Weight Sex   
@@ -162,7 +162,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 #   `Length (hind foot)` &lt;chr&gt;, `Length (ear)` &lt;chr&gt;,
 #   `Sample Type (T, E, T+E)` &lt;chr&gt;, `Species ID` &lt;chr&gt;</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(adriel_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(adriel_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>spc_tbl_ [107 × 12] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
  $ Field ID Number        : chr [1:107] "AE 1" "AE 2" "AE 3" "AE 4" ...
@@ -194,7 +194,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   .. )
  - attr(*, "problems")=&lt;externalptr&gt; </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(adriel_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(adriel_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> [1] "Field ID Number"         "Site"                   
  [3] "Date Caught"             "Trap Number"            
@@ -203,23 +203,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  [9] "Length (hind foot)"      "Length (ear)"           
 [11] "Sample Type (T, E, T+E)" "Species ID"             </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(adriel_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 12
-  `Field ID Number` Site  `Date Caught` `Trap Number` Weight Sex   
-  &lt;chr&gt;             &lt;chr&gt; &lt;chr&gt;                 &lt;dbl&gt; &lt;chr&gt;  &lt;chr&gt; 
-1 AE 1              OAKSC 08/19                    15 11g    Female
-2 AE 2              OAKSC 08/19                    16 16g    Female
-3 AE 3              OAKSC 08/19                    25 33g    Male  
-4 AE 4              OAKSC 08/19                    28 22g    Male  
-5 AE 5              OAKSC 08/19                    33 28g    Female
-6 AE 6              OAKSC 08/19                    34 23g    Male  
-# ℹ 6 more variables: `Length (total)` &lt;chr&gt;, `Length (tail)` &lt;chr&gt;,
-#   `Length (hind foot)` &lt;chr&gt;, `Length (ear)` &lt;chr&gt;,
-#   `Sample Type (T, E, T+E)` &lt;chr&gt;, `Species ID` &lt;chr&gt;</code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Read data</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># raw &lt;- read_csv("Adrieldata.csv", show_col_types = FALSE)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Read data</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># raw &lt;- read_csv("Adrieldata.csv", show_col_types = FALSE)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="conclusion" class="level1">
