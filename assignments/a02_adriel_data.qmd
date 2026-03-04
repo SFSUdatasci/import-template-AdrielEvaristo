@@ -1,0 +1,56 @@
+---
+title: "Tidy Data from My Research Assignment (a02)"
+subtitle: "Learning to identify tidy data"
+author: "Adriel Evaristo"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+execute:
+  warning: false
+  message: false
+---
+
+# Introduction
+
+This assignment examines a dataset to determine whether it follows the principles of tidy data. Tidy data is an important concept in data science because it ensures that data sets are structured in a way that makes them easier to analyze, visualize, and manipulate using tools such as R. In a tidy, each variable is in its own column, observations are stored in their own row, and each type of observational unit is represented in a single table.
+
+## About the data
+
+The dataset used in this assignment contains field data collected during small mammal trapping surveys conducted by the Boria Lab. Each row represents a single capture event of a small mammal, recorded during field sampling. The data set includes identifying information such as field ID number, trapping site, date of capture, and trap number. It also contains biological measurements collected in the field, including body weight, sex, and several morphological measurements such as total body length, tail length, hind foot length, and ear length.
+
+Additional columns document information related to sample collection and laboratory processing. These include whether a sample was taken, the type of sample collected (e.g., tissue or ear), preliminary species identification made in the field, and later notes related to DNA extraction. Together, these variables provide a detailed record of each captured individual and allow researchers to link field observations with later laboratory analyses.
+
+## Setup
+
+Best practice: put all `library()` calls in one chunk near the top so collaborators can see what packages are required.
+
+```{r}
+library(here)
+library(readr)
+```
+
+# Analysis
+
+```{r}
+data.frame <- read_csv(here::here("Data/RAW", "Adrieldata.csv"))
+#View(data.frame)
+getwd()
+
+adriel_data <- read_csv(here::here("Data/RAW", "Adrieldata.csv"))
+
+View(adriel_data)
+head(adriel_data)
+str(adriel_data)
+names(adriel_data)
+head(adriel_data)
+
+# 1. Read data
+# raw <- read_csv("Adrieldata.csv", show_col_types = FALSE)
+```
+
+# Conclusion
+
+Examining the structure of this dataset provides insight into whether it follows tidy data principles. Because each row represents an individual capture event and most variables are stored in their own columns, the data set generally follows a format that can be easily analyzed in R. However, some variables may require additional cleaning, such as separating measurement units from numeric values or addressing missing data.
+
+Ensuring that data sets follow tidy data principles improves reproducibility and efficiency in scientific research. When datasets are properly structured, researchers can more easily perform statistical analyses, visualize patterns, and integrate the data with other datasets. Evaluating data structure is an important first step before beginning any analysis.
