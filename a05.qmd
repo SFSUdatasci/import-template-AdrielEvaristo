@@ -119,4 +119,4 @@ leaflet(locations) %>%
 ```
 
 # Discussion
-From the map of the Delta restoration locations, the bar plots give us a better visualization of total number of visits. This shows us patterns of traffic activity in the restoration. The maps also help us with geographic patterns where each restoration location give us visitor compositions.
+From the map of the Delta restoration locations, the bar plots give us a better visualization of total number of visits. This shows us patterns of traffic activity in the restoration. The maps also help us with geographic patterns where each restoration location give us visitor composition. 
