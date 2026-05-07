@@ -72,7 +72,7 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="assignment-08-spatial-data" class="level2">
 <h2 class="anchored" data-anchor-id="assignment-08-spatial-data">Assignment 08 — Spatial Data</h2>
-<p>For this assignment, I transformed the Alaska region shapefile and community point data into Alaska Albers (EPSG 3338) before performing the spatial join. Using the same CRS was necessary because spatial joins in sf require matching coordinate reference systems.</p>
+<p>For this assignment, I transformed the Alaska region shapefile and community point data into Alaska Albers (EPSG 3338) before performing the spatial join. Using the same CRS was necessary because spatial joins in ‘sf’ require matching coordinate reference systems.</p>
 <p>I used <code>st_within()</code> for the spatial join because the goal was to determine which Alaska region each population point belonged to. Using <code>st_intersects()</code> would return overlapping geometries.</p>
 <p>I also compared static and interactive visualization methods. <code>ggplot2</code> produced clear static maps for displaying regional population totals, where <code>leaflet</code> allowed interaction of the data through label markers.</p>
 </section>
