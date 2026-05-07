@@ -1,0 +1,12 @@
+---
+title: "decision_log"
+format: html
+---
+
+## Assignment 08 — Spatial Data
+
+For this assignment, I transformed the Alaska region shapefile and community point data into Alaska Albers (EPSG 3338) before performing the spatial join. Using the same CRS was necessary because spatial joins in sf require matching coordinate reference systems.
+
+I used `st_within()` for the spatial join because the goal was to determine which Alaska region each population point belonged to. Using `st_intersects()` would return overlapping geometries.
+
+I also compared static and interactive visualization methods. `ggplot2` produced clear static maps for displaying regional population totals, where `leaflet` allowed interaction of the data through label markers.
