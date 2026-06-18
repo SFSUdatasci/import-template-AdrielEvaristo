@@ -1,0 +1,293 @@
+---
+title: "a03"
+author: "Adriel Evaristo"
+editor: visual
+---
+
+---
+title: "Salmon Catch Data Wrangling"
+format: html
+editor: visual
+---
+
+# Introduction
+
+Chinook, Sockeye, and Coho are salmon species that are found across the Pacific region. We can collect these fish catch data that are important for fisheries to figure out patterns of catches and abundance through different regions geographically. With this analysis, we use unique tools to clean and summarize salmon catch records
+
+# Data
+
+The data includes salmon catch counts by region, year, and species. The dataset comes from the **Knowledge Network for Biocomplexity (KNB) data repository**.
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button, a document will be generated that includes both content and the output of embedded code.
+
+# Analysis
+
+## Setup
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(readr)
+```
+
+## Read in the data
+
+Grab data from URL
+
+```{r}
+# read in the data
+catch_original <- read_csv("https://knb.ecoinformatics.org/knb/d1/mn/v2/object/df35b.302.1")
+```
+
+## Explore data
+
+Uses commands to inspect structure and contents
+
+```{r}
+## Prints the column names of my data frame
+colnames(catch_original)
+
+## First 6 lines of the data frame
+head(catch_original)
+
+## Summary of each column of data
+summary(catch_original)
+
+## Prints unique values in a column (in this case, the region)
+unique(catch_original$Region)
+
+## Opens data frame in its own tab to see each row and column of the data (do in console)
+View(catch_original)
+```
+
+## Clean and reshape data
+
+Selects columns needed for analysis
+
+```{r}
+# Selecting or removing columns
+catch_data <- catch_original %>%
+    select(Region, Year, Chinook, Sockeye, Coho, Pink, Chum)
+
+head(catch_data)
+```
+
+## Check column types
+
+Inspects structure of selected dataset
+
+```{r}
+# Quality check
+dplyr::glimpse(catch_data)
+```
+
+## Replace values in a column with mutate()
+
+Coverts the Chinook column numerically to 'I'
+
+```{r}
+# Changing column content using mutate()
+catch_clean <- catch_data %>%
+    mutate(Chinook = as.numeric(Chinook))
+
+head(catch_clean)
+
+# isolate issue
+i <- which(is.na(catch_clean$Chinook))
+i
+
+catch_data[i,]
+
+# change value of Chinook column
+catch_clean <- catch_data %>%
+    mutate(Chinook = if_else(condition = Chinook == "I", 
+                             true = "1", 
+                             false = Chinook),
+           Chinook = as.numeric(Chinook))
+
+## check
+catch_clean[i, ]
+```
+
+## Reshape data with pivot_longer() and pivot_wider()
+
+Converts the dataset from wide to long format and back to wide
+
+```{r}
+catch_long <- catch_clean %>% 
+    pivot_longer(
+        cols = -c(Region, Year),
+        names_to = "species",
+        values_to = "catch"
+    )
+
+head(catch_long)
+
+catch_wide <- catch_long %>%
+    pivot_wider(
+        names_from = species,
+        values_from = catch
+    )
+
+head(catch_wide)
+```
+
+## Rename columns with rename()
+
+Renames the catch
+
+```{r}
+catch_long <- catch_long %>%
+    rename(catch_thousands = catch)
+
+head(catch_long)
+```
+
+## Add columns with mutate()
+
+Renames the catch column
+
+```{r}
+catch_long <- catch_long %>%
+    mutate(catch = catch_thousands * 1000)
+
+head(catch_long)
+
+catch_long <- catch_long %>%
+    mutate(catch = catch_thousands * 1000) %>%
+    select(-catch_thousands)
+
+head(catch_long)
+```
+
+## Summary and Filtering
+
+Calculates the mean catch and number of obervations by region
+
+```{r}
+# Summary stats using group_by() and summarize()
+unique(catch_original$Region)
+
+# Split, Apply, Combine
+mean_region <- catch_long %>%
+    group_by(Region) %>%
+    summarize(mean_catch = mean(catch))
+
+head(mean_region)
+
+n_region <- catch_long %>%
+    group_by(Region) %>%
+    summarize(n = n())
+
+head(n_region)
+```
+
+## Filtering rows using filter()
+
+Each region has subset data for catches over one million fish
+
+```{r}
+sse_catch <- catch_long %>%
+    filter(Region == "SSE")
+
+head(sse_catch)
+
+## Catches over a million fish
+catch_million <- catch_long %>%
+    filter(catch > 1000000)
+```
+
+## Sort data using arrange()
+
+Organizes region by mean from lowest to highest, then highest to lowest
+
+```{r}
+mean_region <- catch_long %>%
+    group_by(Region) %>%
+    summarize(mean_catch = mean(catch)) %>%
+    arrange(mean_catch)
+
+head(mean_region)
+
+mean_region <- catch_long %>%
+    group_by(Region) %>%
+    summarize(mean_catch = mean(catch)) %>%
+    arrange(desc(mean_catch))
+
+head(mean_region)
+```
+
+## Splitting and Combining Columns
+
+Using separate() and unite() to combine values in columns
+
+```{r}
+# Split and combine values in columns with separate() and unite()
+# Splitting a column using separate()
+sites_df <- data.frame(site = c("HAW-101",
+                                "HAW-103",
+                                "OAH-320",
+                                "OAH-219",
+                                "MAU-039"))
+
+sites_df %>%
+    separate(site, c("island", "site_number"), "-")
+
+## create `cities_df`
+cities_df <- data.frame(city = c("Juneau AK",
+                                 "Sitka AK",
+                                 "Anchorage AK"))
+
+colnames(cities_df)
+
+cities_clean <- cities_df %>%
+    separate(city, c("city", "state_code"), " ")
+
+# Unite columns
+dates_df <- data.frame(
+    year = c("1930",
+             "1930",
+             "1930"),
+    month = c("12",
+              "12",
+              "12"),
+    day = c("14",
+            "15",
+            "16")
+)
+
+dates_df %>%
+    unite(date, year, month, day, sep = "-")
+```
+
+## Full Pipeline Example
+
+```{r}
+catch_original <- read_csv("https://knb.ecoinformatics.org/knb/d1/mn/v2/object/df35b.302.1")
+
+mean_region <- catch_original %>%
+  select(-All, -notesRegCode) %>% 
+  mutate(Chinook = if_else(Chinook == "I", "1", Chinook)) %>% 
+  mutate(Chinook = as.numeric(Chinook)) %>% 
+  pivot_longer(
+    -c(Region, Year), 
+    names_to = "species", 
+    values_to = "catch"
+  ) %>%
+  mutate(catch = catch * 1000) %>% 
+  group_by(Region) %>% 
+  summarize(mean_catch = mean(catch)) %>% 
+  arrange(desc(mean_catch))
+
+head(mean_region)
+```
+
+# Discussion/Summary
+
+From these results, we see that there are various catches across different regions. We use mean averages to see higher patterns of regions to determine salmon abundance, fish count catches, and environmental conditions. This data can provide information of how there are different patterns of salmon abundances happening in different regions of the Pacific, highlighting fishery productivity and potential catches in the future.
