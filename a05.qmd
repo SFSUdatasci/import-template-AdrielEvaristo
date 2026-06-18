@@ -1,0 +1,122 @@
+---
+title: "Visitor Use at Delta Restoration Locations"
+author: "Adriel Evaristo"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+execute:
+  warning: false
+  message: false
+---
+
+## Introduction
+From this dataset, I summarized the socioecological monitoring data from the Delta restoration areas. This showed us how the restoration areas have the most human activity and visitors in these location. Understanding these patterns of visitors across the map where the restoration locations are geographically distributed
+
+```{r}
+# load packages needed for data wrangling, plotting, and mapping
+library(tidyverse)
+library(readr)
+library(here)
+library(janitor)
+library(forcats)
+library(leaflet)
+```
+
+# Reading data 
+```{r}
+# read in the raw socioecological monitoring dataset from the data folder
+delta_visits_raw <- read_csv(here::here("data/RAW/Socioecological_monitoring_data.csv"))
+```
+# Clean columns and names 
+```{r}
+# clean column names so they are easier to use in R
+delta_visits <- delta_visits_raw %>%
+  janitor::clean_names()
+
+# pivot visitor count columns into a longer format so visitor types are stored in one column
+visits_long <- delta_visits %>%
+  pivot_longer(
+    cols = c(sm_boat, med_boat, lrg_boat, bank_angler, scientist, cars),
+    names_to = "visitor_type",
+    values_to = "quantity"
+  ) %>%
+  # rename the restoration location column to a shorter name
+  rename(restore_loc = eco_restore_approximate_location) %>%
+  # remove notes because they are not needed for this analysis
+  select(-notes)
+
+# summarize total daily visits by restoration location, date, and visitor type
+daily_visits_loc <- visits_long %>%
+  group_by(restore_loc, date, visitor_type) %>%
+  summarise(daily_visits = sum(quantity), .groups = "drop")
+
+# calculate total visits by restoration location so locations can be ordered by overall use
+daily_visits_totals <- daily_visits_loc %>%
+  group_by(restore_loc) %>%
+  mutate(n = sum(daily_visits)) %>%
+  ungroup() %>%
+  # reorder locations from highest to lowest total visits
+  mutate(restore_loc = fct_reorder(restore_loc, desc(n)))
+
+# make a smaller table with one row per restoration location for mapping
+locations <- visits_long %>%
+  distinct(restore_loc, .keep_all = TRUE) %>%
+  select(restore_loc, latitude, longitude)
+```
+
+# Plot of visitor
+```{r}
+# create a reusable theme for a cleaner plot appearance
+my_theme <- theme_bw(base_size = 16) +
+  theme(
+    legend.position = "bottom",
+    axis.ticks.y = element_blank()
+  )
+
+# build a stacked bar plot showing total visits by visitor type at each restoration location
+ggplot(data = daily_visits_totals,
+       aes(x = daily_visits, y = restore_loc, fill = visitor_type)) +
+  # draw bars using the summarized visit totals
+  geom_col() +
+  # apply a color palette that clearly separates visitor types
+  scale_fill_viridis_d() +
+  # customize the axis labels, legend title, and plot titles
+  labs(
+    x = "Number of Visits",
+    y = "Restoration Location",
+    fill = "Type of Visitor",
+    title = "Total Number of Visits to Delta Restoration Areas by Visitor Type",
+    subtitle = "Sum of all visits during the study period"
+  ) +
+  # control x-axis tick marks and remove extra space at the axis ends
+  scale_x_continuous(breaks = seq(0, 120, 20), expand = c(0, 0)) +
+  # apply the custom theme
+  my_theme
+```
+
+# Map locations
+```{r}
+# create an interactive map centered on restoration locations
+leaflet(locations) %>%
+  # add a satellite-style basemap
+  addProviderTiles(providers$Esri.WorldImagery) %>%
+  # add place labels on top of the imagery
+  addProviderTiles(providers$CartoDB.PositronOnlyLabels) %>%
+  # plot restoration locations as circle markers
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    popup = ~restore_loc,
+    radius = 5,
+    fillColor = "salmon",
+    fillOpacity = 1,
+    stroke = TRUE,
+    weight = 0.5,
+    color = "white",
+    opacity = 1
+  )
+```
+
+# Discussion
+From the map of the Delta restoration locations, the bar plots give us a better visualization of total number of visits. This shows us patterns of traffic activity in the restoration. The maps also help us with geographic patterns where each restoration location give us visitor compositions.
