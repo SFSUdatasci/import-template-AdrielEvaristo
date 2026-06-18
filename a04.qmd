@@ -1,0 +1,134 @@
+---
+title: "Bird Observation Data a04"
+author: "Adriel Evaristo"
+editor: visual
+---
+
+# Introduction
+
+This assignment explores bird observation data using tidyverse tools in R. The goal is to combine multiple datasets, create a new month variable from survey dates, filter for selected parks, and summarize the total number of birds observed by park and month. This helps show patterns in bird observations across locations and time.
+
+# Packages
+
+```{r}
+library(readr)
+library(dplyr)
+library(here)
+library(ggplot2)
+library(lubridate)
+```
+
+# Data
+```{r}
+bird_observations <- read.csv(here::here("data/RAW/52_pp52_birds_1.csv"))
+surveys <- read.csv(here::here("data/RAW/52_pp52_surveys_1.csv"))
+sites <- read.csv(here::here("data/RAW/52_pp52_sites_1.csv"))
+taxalist <- read.csv(here::here("data/RAW/52_pp52_taxalist_1.csv"))
+```
+
+# Previous Exercises
+
+## 1
+```{r}
+dim(bird_observations)
+head(bird_observations)
+glimpse(bird_observations)
+summary(bird_observations)
+names(bird_observations)
+unique(bird_observations$species_id)
+```
+
+## 2
+```{r}
+birds_subset <- bird_observations %>% 
+  filter(species_id %in% c("BHCO", "RWBL")) %>% 
+  filter(site_id %in% c("LI-W", "NU-C"))
+```
+
+## 3
+```{r}
+birds_left <- birds_subset %>% 
+  left_join(y = sites, by = "site_id")
+
+birds_left <- left_join(x = birds_subset, y = sites, by = "site_id")
+```
+
+## 4
+```{r}
+birds_full <- birds_subset %>% 
+  full_join(y = sites, by = "site_id")
+
+birds_full <- full_join(x = birds_subset, y = sites, by = "site_id")
+```
+
+## 5
+```{r}
+birds_inner <- birds_subset %>% 
+  inner_join(y = taxalist, by = "species_id")
+
+birds_inner <- inner_join(x = birds_subset, y = taxalist, by = "species_id")
+
+birds_inner_left <- birds_subset %>% 
+  left_join(y = taxalist, by = "species_id")
+
+birds_inner_left <- left_join(x = birds_subset, y = taxalist, by = "species_id")
+```
+
+## 6
+```{r}
+bird_observations <- bird_observations %>% 
+  rename(bird_obs_notes = notes)
+
+bird_obs_subset <- bird_observations %>% 
+  full_join(y = taxalist, by = "species_id") %>% 
+  full_join(y = sites, by = "site_id") %>% 
+  full_join(y = surveys, by = c("site_id", "survey_id")) %>%  
+  select(survey_date, common_name, park_name, bird_count, observer)
+```
+
+## 7
+```{r}
+unique(bird_obs_subset$observer)
+
+bird_obs_subset <- bird_obs_subset %>% 
+  mutate(
+    observer = if_else(
+      condition = observer == "Josh Burns",
+      true = "J. Burns",
+      false = observer
+    )
+  )
+
+unique(bird_obs_subset$observer)
+```
+
+# Analysis
+
+## Steps 1-3
+```{r}
+bird_obs_subset <- bird_obs_subset %>% 
+  mutate(
+    survey_month = month(survey_date),      # extract month number from survey_date
+    survey_month = as.factor(survey_month)  # convert month number to a factor
+  ) %>% 
+  relocate(survey_month, .after = survey_date) # move survey_month after survey_date
+```
+
+## Step 4
+```{r}
+bird_filtered <- bird_obs_subset %>% 
+  filter(park_name %in% c("Lindo", "Orme", "Palomino", "Sonrisa"))
+```
+
+## Step 5
+```{r}
+bird_summary <- bird_filtered %>% 
+  group_by(park_name, survey_month) %>% 
+  summarize(
+    total_birds = sum(bird_count, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+# Summary
+The dataset shows total number of observations by park sites and birds for the month. This is useful since it it gives us better view on bird abundances at different locations in different times of the year. By adding data such as plots, this gives us visualization and checks for missing values.
